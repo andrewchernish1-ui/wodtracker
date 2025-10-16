@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COACH
+  ATHLETE
+}
+
+enum ScalingType {
+  RX
+  SCALED
+}
+
+enum BlockType {
+  FOR_TIME
+  AMRAP
+  EMOM
+  WEIGHTLIFTING
+  CUSTOM
+}
+
+model Gym {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users    User[]
+  workouts Workout[]
+
+  @@index([name])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  role          Role      @default(ATHLETE)
+  blocked       Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  gymId         String
+  gym           Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  results       Result[]
+  personalRecords PersonalRecord[]
+
+  @@index([email])
+  @@index([gymId])
+  @@index([role])
+}
+
+model Exercise {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  videoUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  blockContents BlockContent[]
+  personalRecords PersonalRecord[]
+
+  @@index([name])
+}
+
+model Workout {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  gymId     String
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  blocks    WorkoutBlock[]
+
+  @@unique([gymId, date])
+  @@index([gymId])
+  @@index([date])
+}
+
+model WorkoutBlock {
+  id          String    @id @default(cuid())
+  title       String
+  type        BlockType
+  order       Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workoutId   String
+  workout     Workout   @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+
+  contents    BlockContent[]
+  results     Result[]
+
+  @@index([workoutId])
+  @@index([order])
+}
+
+model BlockContent {
+  id                      String   @id @default(cuid())
+  description             String   @db.Text
+  recommendedWeightRx     String?
+  recommendedWeightScaled String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  blockId                 String
+  block                   WorkoutBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  exerciseId              String
+  exercise                Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([blockId])
+  @@index([exerciseId])
+}
+
+model Result {
+  id          String      @id @default(cuid())
+  value       Json
+  notes       String?     @db.Text
+  scalingType ScalingType @default(RX)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  blockId     String
+  block       WorkoutBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, blockId])
+  @@index([userId])
+  @@index([blockId])
+  @@index([scalingType])
+}
+
+model PersonalRecord {
+  id         String   @id @default(cuid())
+  weight     Float
+  date       DateTime @db.Date
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId])
+  @@index([userId])
+  @@index([exerciseId])
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#2563eb" rx="64"/>
+  
+  <!-- Barbell -->
+  <g fill="#ffffff">
+    <!-- Left Weight Plate -->
+    <rect x="60" y="200" width="60" height="112" rx="8"/>
+    
+    <!-- Right Weight Plate -->
+    <rect x="392" y="200" width="60" height="112" rx="8"/>
+    
+    <!-- Left Collar -->
+    <rect x="125" y="230" width="20" height="52" rx="4"/>
+    
+    <!-- Right Collar -->
+    <rect x="367" y="230" width="20" height="52" rx="4"/>
+    
+    <!-- Bar -->
+    <rect x="145" y="242" width="222" height="28" rx="14"/>
+  </g>
+  
+  <!-- WOD Text -->
+  <text x="256" y="400" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" text-anchor="middle">WOD</text>
+</svg>
